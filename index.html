@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little English Adventure</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1478a8">
+<style>
+body{margin:0;background:#d9f3ff;color:#17324d;font:18px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:12px}
+header{background:#1478a8;color:#fff;padding:12px;text-align:center;font-weight:700}
+button,.b{display:block;box-sizing:border-box;width:100%;min-height:56px;margin:8px 0;padding:10px;border:0;border-bottom:5px solid #d69a00;border-radius:18px;background:#ffd447;color:#17324d;font:700 19px system-ui;text-align:center;text-decoration:none}
+button:active{transform:translateY(3px)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g button{margin:0}
+.c{background:#fff;border-radius:22px;padding:14px;margin:10px 0}
+.big{font-size:30px;font-weight:800;text-align:center}
+.ok{background:#8fe09b}.no{background:#ffc4a8}
+input,textarea{box-sizing:border-box;width:100%;font:18px system-ui;padding:10px;margin:4px 0}
+#m{display:flex;gap:10px;align-items:center}#m b{font-size:48px;animation:h 2s infinite}
+@keyframes h{50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><header id="top"></header><main id="app"></main>
+<script>
+'use strict';
+const L=[
+{u:1,t:'Goodbye (Unit 1, Lesson 4)',w:'hello|হ্যালো|হেলো|👋;goodbye|বিদায়|গুডবাই|🙋;friend|বন্ধু|ফ্রেন্ড|🧒;thanks|ধন্যবাদ|থ্যাংকস|🙏;fine|ভালো|ফাইন|😊',s:'How are you?|তুমি কেমন আছ?;I am fine.|আমি ভালো আছি।;See you tomorrow.|কাল দেখা হবে।'},
+{u:2,t:'Talking with friends',w:'name|নাম|নেইম|📛;school|বিদ্যালয়|স্কুল|🏫;play|খেলা করা|প্লে|⚽;book|বই|বুক|📘;class|শ্রেণি|ক্লাস|🏷️',s:'My name is Mitu.|আমার নাম মিতু।;I like to play.|আমি খেলতে পছন্দ করি।;This is my book.|এটি আমার বই।'},
+{u:4,t:'Sounds a and e (pages 48–51)',w:'bag|ব্যাগ|ব্যাগ|🎒;mat|মাদুর|ম্যাট|🟫;hat|টুপি|হ্যাট|👒;cat|বিড়াল|ক্যাট|🐱;pen|কলম|পেন|🖊️',s:'The cat is on the mat.|বিড়ালটি মাদুরের ওপর।;I have a red bag.|আমার একটি লাল ব্যাগ আছে।;This is my hat.|এটি আমার টুপি।'},
+{u:4,t:'Sounds i and ee (pages 52–53)',w:'tin|টিন|টিন|🥫;pin|পিন|পিন|📌;hill|পাহাড়|হিল|⛰️;tree|গাছ|ট্রি|🌳;bee|মৌমাছি|বী|🐝',s:'The bee is in the tree.|মৌমাছিটি গাছে।;I can see a hill.|আমি একটি পাহাড় দেখতে পাই।;The pin is in the tin.|পিনটি টিনের ভেতরে।'},
+{u:4,t:'Numbers (pages 59–60)',w:'ninety|নব্বই|নাইনটি|90;ninety-one|একানব্বই|নাইনটি ওয়ান|91;ninety-five|পঁচানব্বই|নাইনটি ফাইভ|95;ninety-nine|নিরানব্বই|নাইনটি নাইন|99;hundred|একশ|হান্ড্রেড|💯',s:'I can count to one hundred.|আমি একশ পর্যন্ত গুনতে পারি।;Ninety comes before ninety-one.|নব্বই আসে একানব্বইয়ের আগে।'},
+{u:5,t:'Their Days: school time and city life',w:'morning|সকাল|মর্নিং|🌅;evening|সন্ধ্যা|ইভনিং|🌆;city|শহর|সিটি|🏙️;art|ছবি আঁকা|আর্ট|🎨;happy|খুশি|হ্যাপি|😄',s:'I go to school in the morning.|আমি সকালে স্কুলে যাই।;I draw in the evening.|আমি সন্ধ্যায় ছবি আঁকি।;We are happy.|আমরা খুশি।'},
+{u:6,t:'Good habits',w:'wash|ধোয়া|ওয়াশ|🧼;brush|ব্রাশ করা|ব্রাশ|🪥;clean|পরিষ্কার|ক্লীন|✨;teeth|দাঁতগুলো|টীথ|🦷;hand|হাত|হ্যান্ড|✋',s:'I brush my teeth.|আমি দাঁত ব্রাশ করি।;Wash your hands before eating.|খাওয়ার আগে হাত ধোও।;Keep your room clean.|তোমার ঘর পরিষ্কার রাখো।'},
+{u:7,t:'Water: use, pollution, saving',w:'water|পানি|ওয়াটার|💧;river|নদী|রিভার|🏞️;drink|পান করা|ড্রিংক|🥤;tap|কল|ট্যাপ|🚰;fish|মাছ|ফিশ|🐟',s:'We drink clean water.|আমরা পরিষ্কার পানি পান করি।;Turn off the tap.|কল বন্ধ করো।;Do not throw waste in the river.|নদীতে ময়লা ফেলো না।'},
+{u:8,t:'Enjoying a Hill Festival (pages 115–119)',w:'festival|উৎসব|ফেস্টিভ্যাল|🎉;dance|নাচ|ড্যান্স|💃;song|গান|সং|🎵;food|খাবার|ফুড|🍲;people|মানুষ|পীপল|👨‍👩‍👧',s:'People enjoy the festival.|মানুষ উৎসব উপভোগ করে।;They sing a song.|তারা গান গায়।;The food is tasty.|খাবারটি মজার।'}];
+const G=[['I have ___ apple.','an','a','the','স্বরধ্বনির আগে an বসে।'],['___ sun is hot.','The','A','An','নির্দিষ্ট একটি জিনিসের আগে the।'],['One book, two ___.','books','book','bookes','একের বেশি হলে s যোগ হয়।'],['Which is a noun?','school','run','red','নাম বোঝায় এমন শব্দ noun।'],['Rina is a girl. ___ is kind.','She','He','It','মেয়ের বদলে She।'],['Which is a verb?','jump','ball','big','কাজ বোঝায় এমন শব্দ verb।'],['Which is an adjective?','small','eat','boy','গুণ বোঝায় এমন শব্দ adjective।'],['I ___ a student.','am','is','are','I এর পরে am।'],['They ___ happy.','are','is','am','They এর পরে are।'],['He ___ a kite.','has','have','are','He এর পরে has।'],['We ___ two hands.','have','has','is','We এর পরে have।'],['___ is a pen in my hand.','This','These','Those','কাছের একটি জিনিস: this।'],['___ is a bird far away.','That','These','This','দূরের একটি জিনিস: that।'],['___ are my shoes here.','These','This','That','কাছের অনেক: these।'],['___ are stars far away.','Those','This','That','দূরের অনেক: those।'],['What is your name__','?','.',',','প্রশ্নের শেষে ? বসে।']];
+let S={stars:0,done:{},words:{},q:[],weak:{},sec:0,days:{},last:0,pin:'',extra:{}};
+try{Object.assign(S,JSON.parse(localStorage.lea||'{}'))}catch(e){}
+const save=()=>{try{localStorage.lea=JSON.stringify(S)}catch(e){alert('Progress সেভ করা যাচ্ছে না।')}top_()};
+const $=id=>document.getElementById(id),mix=a=>{a=[...a];for(let i=a.length;--i>0;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const words=i=>(L[i].w+(S.extra[i]?';'+S.extra[i]:'')).split(';').map(x=>x.split('|'));
+const sents=i=>L[i].s.split(';').map(x=>x.split('|'));
+const all=()=>L.flatMap((_,i)=>words(i).map(w=>[...w,i]));
+const today=(o=0)=>new Date(Date.now()-o*864e5).toLocaleDateString('en-CA');
+const streak=()=>{let n=0,o=S.days[today()]?0:1;while(S.days[today(o+n)])n++;return n};
+function top_(){$('top').textContent=`⭐ ${S.stars}   🔥 ${streak()} দিন   আজ ${Math.min(S.days[today()]||0,10)}/10`}
+function say(t){if(!window.speechSynthesis)return alert('এই ফোনে voice নেই।');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.75;
+u.onboundary=e=>{const s=$('read'+t.length);if(s&&e.name==='word'){const n=t.slice(0,e.charIndex).split(' ').length-1;s.innerHTML=t.split(' ').map((w,i)=>i===n?'<mark>'+esc(w)+'</mark>':esc(w)).join(' ')}};speechSynthesis.speak(u)}
+let AC;function beep(ok){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=ok?880:330;g.gain.value=.1;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.18)}catch(e){}}
+function show(html,msg='চলো শিখি!'){const m=['🐯','🦊','🐼','🦁','🦄'][Math.min(S.stars/300|0,4)];$('app').innerHTML=`<div id="m" class="c"><b>${m}</b><span>${msg}</span></div>`+html;scrollTo(0,0)}
+function btn(label,fn,cls='',box=$('app')){const b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=()=>fn(b);box.appendChild(b);return b}
+const back=(fn=home)=>btn('⬅️ ফিরে যাও',fn);
+function home(){show('<div class="g" id="n"></div>','আমি তোমার বন্ধু। কী করবে?');
+[['📖 পড়া ও শব্দ',map],['🎮 খেলা',games],['📝 Quiz',quizzes],['🧩 Grammar',()=>quiz(gram(8),home)],['🏆 পুরস্কার',trophy],['👪 Parent',parent]].forEach(x=>btn(x[0],x[1],'',$('n')));
+btn('▶️ শেষ পাঠ: '+L[S.last].t,()=>lesson(S.last))}
+function map(){show('<h2>🏝️ Learning islands</h2>');L.forEach((l,i)=>btn(`${S.done[i]?'✅':'🏝️'} Unit ${l.u}: ${l.t}`,()=>lesson(i)));
+$('app').insertAdjacentHTML('beforeend','<div class="c">⏳ Unit 3 এবং বাকি পাঠগুলো এখনো যাচাই হয়নি (pending)।</div>');back()}
+function lesson(i){S.last=i;save();show(`<h2>${L[i].t}</h2><div class="c">লক্ষ্য: নতুন শব্দ বলা, ছোট বাক্য পড়া ও বোঝা। (শব্দ ও বাক্যগুলো অনুশীলনের জন্য নতুন করে লেখা, বইয়ের হুবহু পাঠ নয়।)</div>`,'শুনো, তারপর নিজে বলো।');
+const add=h=>{const d=document.createElement('div');d.className='c';d.innerHTML=h;$('app').appendChild(d);return d};
+words(i).forEach(w=>{const d=add(`<div class="big">${w[3]} ${esc(w[0])}</div>${esc(w[1])} (${esc(w[2])})`);btn('🔊 Listen',()=>say(w[0]),'',d);btn(S.words[w[0]]?'✅ সংগ্রহে আছে':'🌷 শব্দটি সংগ্রহ করো',b=>{S.words[w[0]]=1;save();b.textContent='✅ সংগ্রহে আছে'},'',d)});
+sents(i).forEach(s=>{const d=add(`<div class="big" id="read${s[0].length}">${s[0]}</div>${s[1]}`);btn('🔊 Listen / Repeat',()=>say(s[0]),'',d);btn('🎤 আমি বলেছি',b=>{b.textContent='👏 দারুণ চেষ্টা!'},'',d)});
+btn('📝 পাঠের quiz',()=>quiz(mix([...wq(i,5),...rq(i)]),()=>lesson(i),i),'ok');
+$('app').insertAdjacentHTML('beforeend','<a class="b" href="https://nctb.gov.bd" target="_blank" rel="noopener">📕 NCTB বই (internet লাগবে)</a>');back(map)}
+function opts(right,pool){return mix([right,...mix([...new Set(pool)].filter(x=>x!==right)).slice(0,2)])}
+function wq(i,n,type){const p=i<0?all():words(i);return mix(p).slice(0,n).map(w=>{const t=type||mix(['bn','pic','miss','listen','spell'])[0],en=all().map(x=>x[0]),k=1+(Math.random()*(w[0].length-1)|0);
+const q={bn:`“${w[1]}” — ইংরেজিতে কোনটি?`,pic:`<div class="big">${w[3]}</div>কোন শব্দ?`,miss:`${w[1]}: <div class="big">${w[0].slice(0,k)}_${w[0].slice(k+1)}</div>কোন অক্ষর?`,listen:'🔊 শুনে সঠিক বানান বেছে নাও',spell:`${w[3]} এলোমেলো অক্ষর: <div class="big">${mix([...w[0]]).join(' ')}</div>`}[t];
+const a=t==='miss'?w[0][k]:w[0];return{q,a,o:opts(a,t==='miss'?[...'abcdeilnorst']:en),why:`${w[0]} মানে ${w[1]}`,say:t==='listen'?w[0]:'',topic:L[w[4]??i].t}})}
+function rq(i){const s=sents(i);return s.map(x=>({q:`পড়ো: <div class="big">${x[0]}</div>এর মানে কী?`,a:x[1],o:opts(x[1],L.flatMap((_,j)=>sents(j).map(y=>y[1]))),why:`${x[0]} = ${x[1]}`,topic:'Reading'}))}
+const gram=n=>mix(G).slice(0,n).map(g=>({q:g[0],a:g[1],o:mix(g.slice(1,4)),why:g[4],topic:'Grammar'}));
+function quiz(list,again,les){let n=0,score=0,wrong=[];
+(function next(){if(n===list.length){S.q.push([today(),score,list.length]);S.q=S.q.slice(-50);
+if(les>=0&&!S.done[les]&&score>=list.length*.6){S.done[les]=1;S.stars+=50}save();
+show(`<div class="c big">${score}/${list.length} 🎉</div>`+wrong.map(x=>`<div class="c">${x.q}<br>✅ ${esc(x.a)}<br>💡 ${x.why}</div>`).join(''),score===list.length?'অসাধারণ!':'ভালো চেষ্টা! আবার করলে আরও পারবে।');btn('🔁 আবার',()=>quiz(mix(list),again,les));back(again);return}
+const q=list[n];show(`<div class="c">${n+1}/${list.length}<br>${q.q}</div>`);if(q.say){btn('🔊 শোনো',()=>say(q.say));say(q.say)}
+let answered=false;q.o.forEach(o=>btn(esc(o),b=>{if(answered)return;answered=true;const ok=o===q.a;beep(ok);b.className=ok?'ok':'no';
+if(ok){score++;S.stars+=10}else{wrong.push(q);S.weak[q.topic]=(S.weak[q.topic]||0)+1}S.days[today()]=(S.days[today()]||0)+1;if(S.days[today()]===10)S.stars+=20;save();
+$('app').insertAdjacentHTML('beforeend',`<div class="c">${ok?'🌟 সাবাশ!':'💪 সঠিক উত্তর: '+esc(q.a)}<br>${q.why}</div>`);btn('পরেরটি ➡️',()=>{n++;next()})}));back(again)})()}
+function games(){show('<h2>🎮 খেলা</h2>','খেলতে খেলতে শেখো!');const g=(t,k)=>btn(t,()=>quiz(wq(-1,8,k),games));
+g('🔍 Word Hunter','bn');btn('🪄 Magic Matching',()=>pairs(false));g('✏️ Missing Letter','miss');btn('🧱 Sentence Builder',()=>build());g('🖼️ Picture Quiz','pic');g('👂 Listening Challenge','listen');btn('🃏 Memory Cards',()=>pairs(true));
+btn('🥇 Reading Champion',()=>quiz(rq(Math.random()*L.length|0),games));g('🔀 Scrambled Letters','spell');back()}
+function pairs(hide){const c=mix(mix(all()).slice(0,4).flatMap(w=>[[w[0],w[0]],[w[1],w[0]]]));let first,left=4,lock=false;
+show('<div class="g" id="p"></div>','ইংরেজি শব্দ আর বাংলা অর্থ মিলাও।');c.forEach(x=>btn(hide?'❓':x[0],b=>{if(lock||b.disabled||first?.b===b)return;b.textContent=x[0];if(!first){first={b,x};b.className='no';return}
+const f=first;first=null;if(f.x[1]===x[1]){[b,f.b].forEach(e=>{e.className='ok';e.disabled=true});S.stars+=10;save();beep(true);if(!--left)btn('🎉 আবার খেলো',()=>pairs(hide))}else{lock=true;beep(false);setTimeout(()=>{if(hide)b.textContent=f.b.textContent='❓';f.b.className='';lock=false},1100)}},'',$('p')));back(games)}
+function build(){const s=mix(L.flatMap((_,i)=>sents(i)))[0],w=s[0].split(' ');let got=[];
+show(`<div class="c">${s[1]}<div class="big" id="o">…</div></div><div id="w"></div>`,'শব্দ সাজিয়ে বাক্য বানাও।');
+mix(w).forEach(x=>btn(x,b=>{got.push(x);b.hidden=true;$('o').textContent=got.join(' ');if(got.length===w.length){const ok=got.join(' ')===s[0];beep(ok);if(ok){S.stars+=10;save();$('o').textContent+=' 🌟'}else{$('o').textContent='আবার চেষ্টা করো 💪';got=[];[...$('w').children].forEach(e=>e.hidden=false)}}},'',$('w')));
+btn('➡️ নতুন বাক্য',build);back(games)}
+function quizzes(){show('<h2>📝 Quiz</h2>');const t=(n,f)=>btn(n,()=>quiz(f(),quizzes));
+t('5-question mini',()=>wq(-1,5));t('10-question lesson test',()=>mix([...wq(S.last,5),...rq(S.last),...gram(10)]).slice(0,10));
+[...new Set(L.map(l=>l.u))].forEach(u=>t('Unit '+u+' test (15)',()=>mix([...L.flatMap((l,i)=>l.u===u?[...wq(i,9),...rq(i)]:[]),...gram(15)]).slice(0,15)));
+t('Mixed revision',()=>mix([...wq(-1,8),...gram(7)]));t('Vocabulary test',()=>wq(-1,10,'bn'));t('Reading test',()=>mix(L.flatMap((_,i)=>rq(i))).slice(0,10));t('Grammar test',()=>gram(10));back()}
+function trophy(){const u=[...new Set(L.map(l=>l.u))];show('<h2>🏆 Trophies</h2><div class="c">'+u.map(n=>(L.every((l,i)=>l.u!==n||S.done[i])?'🏅':'🔒')+' Unit '+n).join('<br>')+`<br>${streak()>=5||S.five?'🔥':'🔒'} ৫ দিনের streak<br>${(S.days[today()]||0)>=10?'🎁':'🔒'} আজকের লক্ষ্য<br>🐯 ${S.stars>=300?'🦊':'🔒'} ${S.stars>=600?'🐼':'🔒'} ${S.stars>=900?'🦁':'🔒'} ${S.stars>=1200?'🦄':'🔒'}</div>`);if(streak()>=5){S.five=1;save()}back()}
+function parent(){const p=prompt(S.pin?'PIN দিন':'নতুন ৪ সংখ্যার PIN দিন');if(p===null)return;if(!S.pin){if(!/^\d{4}$/.test(p))return alert('৪টি সংখ্যা দিন');S.pin=p;save()}else if(p!==S.pin)return alert('ভুল PIN');
+const sc=S.q.reduce((a,x)=>a+x[1],0),tot=S.q.reduce((a,x)=>a+x[2],0);
+show(`<div class="c">পাঠ শেষ: ${Object.keys(S.done).length}/${L.length}<br>শব্দ সংগ্রহ: ${Object.keys(S.words).length}<br>Quiz: ${S.q.length} বার, ${tot?Math.round(sc*100/tot):0}% সঠিক<br>সময়: ${Math.round(S.sec/60)} মিনিট<br>দুর্বল বিষয়: ${Object.entries(S.weak).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+' ('+x[1]+')').join(', ')||'—'}<br>${[...new Set(L.map(l=>l.u))].map(u=>`Unit ${u}: ${L.filter((l,i)=>l.u===u&&S.done[i]).length}/${L.filter(l=>l.u===u).length}`).join('<br>')}</div>
+<div class="c">বই দেখে শব্দ যোগ/বদল করুন। প্রতি লাইনে: word|অর্থ|উচ্চারণ|emoji<br><select id="sel" class="b">${L.map((l,i)=>`<option value="${i}">${l.t}</option>`).join('')}</select><textarea id="tx" rows="4"></textarea></div>`,'অভিভাবকের পাতা');
+const load=()=>$('tx').value=(S.extra[$('sel').value]||'').split(';').join('\n');$('sel').onchange=load;load();
+btn('💾 শব্দ সেভ',()=>{const a=$('tx').value.split('\n').map(x=>x.trim()).filter(Boolean);if(a.some(x=>x.split('|').length!==4||x.includes(';')))return alert('প্রতি লাইনে ৪টি অংশ দিন');S.extra[$('sel').value]=a.join(';');save();alert('সেভ হয়েছে')});
+btn('🗑️ Progress reset',()=>{if(confirm('সব progress মুছবেন?')){S={stars:0,done:{},words:{},q:[],weak:{},sec:0,days:{},last:0,pin:S.pin,extra:S.extra};save();home()}},'no');back()}
+setInterval(()=>{if(!document.hidden){S.sec+=15;save()}},15000);
+top_();home();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+</script></body></html>
